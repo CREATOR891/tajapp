@@ -1,0 +1,76 @@
+import 'package:flutter/foundation.dart';
+
+/// Simple translations: ru / tg / en. Have a native speaker review Tajik.
+class T {
+  static final lang = ValueNotifier<String>('ru');
+
+  static String t(String k) => _m[lang.value]?[k] ?? _m['ru']![k] ?? k;
+
+  static const _m = <String, Map<String, String>>{
+    'ru': {
+      'login': 'Войти', 'register': 'Регистрация', 'email': 'Email',
+      'password': 'Пароль', 'name': 'Имя',
+      'no_account': 'Нет аккаунта? Зарегистрироваться',
+      'have_account': 'Уже есть аккаунт? Войти',
+      'ads': 'Объявления', 'sell': 'Подать', 'chats': 'Чаты',
+      'alerts': 'Уведомления', 'profile': 'Профиль',
+      'search': 'Поиск', 'all': 'Все', 'title': 'Заголовок',
+      'description': 'Описание', 'price': 'Цена, сомони', 'city': 'Город',
+      'category': 'Категория', 'photos': 'Фото', 'publish': 'Опубликовать',
+      'write': 'Написать', 'report': 'Пожаловаться', 'send': 'Отправить',
+      'message': 'Сообщение', 'no_ads': 'Объявлений нет',
+      'save_search': 'Сохранить поиск', 'saved_searches': 'Сохранённые поиски',
+      'notify': 'Уведомлять', 'new_ad': 'Новое объявление',
+      'logout': 'Выйти', 'language': 'Язык', 'my_ads': 'Мои объявления',
+      'delete': 'Удалить', 'saved': 'Сохранено', 'published': 'Опубликовано',
+      'error': 'Ошибка', 'empty': 'Пока пусто', 'cancel': 'Отмена',
+      'ok': 'Готово', 'reason': 'Причина', 'sent': 'Отправлено',
+      'seller': 'Продавец', 'sold': 'Продано', 'max_price': 'Макс. цена',
+      'keywords': 'Ключевые слова', 'add_photos': 'Добавить фото',
+    },
+    'tg': {
+      'login': 'Ворид шудан', 'register': 'Бақайдгирӣ', 'email': 'Email',
+      'password': 'Рамз', 'name': 'Ном',
+      'no_account': 'Ҳисоб надоред? Бақайд шавед',
+      'have_account': 'Ҳисоб доред? Ворид шавед',
+      'ads': 'Эълонҳо', 'sell': 'Эълон додан', 'chats': 'Чатҳо',
+      'alerts': 'Огоҳиҳо', 'profile': 'Профил',
+      'search': 'Ҷустуҷӯ', 'all': 'Ҳама', 'title': 'Сарлавҳа',
+      'description': 'Тавсиф', 'price': 'Нарх, сомонӣ', 'city': 'Шаҳр',
+      'category': 'Категория', 'photos': 'Расмҳо', 'publish': 'Нашр кардан',
+      'write': 'Навиштан', 'report': 'Шикоят', 'send': 'Фиристодан',
+      'message': 'Паём', 'no_ads': 'Эълонҳо нестанд',
+      'save_search': 'Ҷустуҷӯро нигоҳ доштан',
+      'saved_searches': 'Ҷустуҷӯҳои нигоҳдошташуда',
+      'notify': 'Огоҳӣ', 'new_ad': 'Эълони нав',
+      'logout': 'Баромад', 'language': 'Забон', 'my_ads': 'Эълонҳои ман',
+      'delete': 'Нест кардан', 'saved': 'Нигоҳ дошта шуд',
+      'published': 'Нашр шуд', 'error': 'Хато', 'empty': 'Ҳоло холӣ',
+      'cancel': 'Бекор кардан', 'ok': 'Тайёр', 'reason': 'Сабаб',
+      'sent': 'Фиристода шуд', 'seller': 'Фурӯшанда', 'sold': 'Фурӯхта шуд',
+      'max_price': 'Нархи ҳадди аксар', 'keywords': 'Калимаҳои калидӣ',
+      'add_photos': 'Расм илова кардан',
+    },
+    'en': {
+      'login': 'Sign in', 'register': 'Sign up', 'email': 'Email',
+      'password': 'Password', 'name': 'Name',
+      'no_account': 'No account? Sign up',
+      'have_account': 'Have an account? Sign in',
+      'ads': 'Ads', 'sell': 'Post', 'chats': 'Chats',
+      'alerts': 'Alerts', 'profile': 'Profile',
+      'search': 'Search', 'all': 'All', 'title': 'Title',
+      'description': 'Description', 'price': 'Price, TJS', 'city': 'City',
+      'category': 'Category', 'photos': 'Photos', 'publish': 'Publish',
+      'write': 'Message', 'report': 'Report', 'send': 'Send',
+      'message': 'Message', 'no_ads': 'No ads yet',
+      'save_search': 'Save search', 'saved_searches': 'Saved searches',
+      'notify': 'Notify me', 'new_ad': 'New ad',
+      'logout': 'Sign out', 'language': 'Language', 'my_ads': 'My ads',
+      'delete': 'Delete', 'saved': 'Saved', 'published': 'Published',
+      'error': 'Error', 'empty': 'Nothing here yet', 'cancel': 'Cancel',
+      'ok': 'Done', 'reason': 'Reason', 'sent': 'Sent',
+      'seller': 'Seller', 'sold': 'Sold', 'max_price': 'Max price',
+      'keywords': 'Keywords', 'add_photos': 'Add photos',
+    },
+  };
+}
