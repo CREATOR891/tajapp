@@ -19,6 +19,6 @@ flutter:
     - assets/taj-logo.webp
 flutter_launcher_icons:
   android: true
-  image_path: assets/taj-logo.webp
+  image_path: assets/taj-logo.png
   adaptive_icon_background: "#071426"
-  adaptive_icon_foreground: assets/taj-logo.webp
+  adaptive_icon_foreground: assets/taj-logo.png
