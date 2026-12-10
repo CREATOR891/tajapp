@@ -69,15 +69,127 @@ class _TajHomeState extends State<TajHome> with SingleTickerProviderStateMixin {
  void say(String s){ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(content:Text(s),behavior:SnackBarBehavior.floating,backgroundColor:const Color(0xFF12375B)));}
  void go(String p){Navigator.pop(context);widget.onPage(p);}
  @override Widget build(BuildContext context){final ix=tabs.indexOf(widget.page);return Stack(children:[
- Scaffold(drawer:_drawer(),appBar:AppBar(backgroundColor:widget.dark?navy:lightBg,surfaceTintColor:Colors.transparent,leading:Builder(builder:(c)=>IconButton(onPressed:()=>Scaffold.of(c).openDrawer(),icon:Icon(Icons.menu_rounded,color:ink,size:27))),titleSpacing:0,title:Row(children:[const BrandMark(size:34),const SizedBox(width:8),Text('TAJ',style:TextStyle(color:ink,fontWeight:FontWeight.w900,letterSpacing:1)),const Text(' APP',style:TextStyle(color:cyan,fontWeight:FontWeight.w900,letterSpacing:1))]),actions:[TextButton(onPressed:widget.onLang,child:Text(widget.lang,style:TextStyle(color:ink,fontWeight:FontWeight.w800))),IconButton(onPressed:()=>widget.onPage('TAJ NOTIFICATIONS'),icon:Icon(Icons.notifications_none,color:ink))]),body:AnimatedSwitcher(duration:const Duration(milliseconds:240),child:_body(key:ValueKey(widget.page))),bottomNavigationBar:NavigationBar(backgroundColor:surface,indicatorColor:cyan.withOpacity(.15),selectedIndex:ix<0?0:ix,onDestinationSelected:(i)=>widget.onPage(tabs[i]),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Главная'),NavigationDestination(icon:Icon(Icons.map_outlined),label:'Карта'),NavigationDestination(icon:Icon(Icons.receipt_long_outlined),label:'Заказы'),NavigationDestination(icon:Icon(Icons.chat_bubble_outline),label:'Чаты'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Профиль')])),
+ Scaffold(drawer:_drawer(),appBar:AppBar(elevation:0,scrolledUnderElevation:0,backgroundColor:widget.dark?navy:lightBg,surfaceTintColor:Colors.transparent,leading:Builder(builder:(c)=>IconButton(onPressed:()=>Scaffold.of(c).openDrawer(),icon:Icon(Icons.grid_view_rounded,color:ink,size:22))),titleSpacing:0,title:Row(children:[const BrandMark(size:31),const SizedBox(width:9),Text('TAJ',style:TextStyle(color:ink,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:17)),const Text(' APP',style:TextStyle(color:cyan,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:17))]),actions:[TextButton(onPressed:widget.onLang,child:Text(widget.lang,style:TextStyle(color:ink,fontWeight:FontWeight.w800,fontSize:11))),IconButton(onPressed:()=>widget.onPage('TAJ NOTIFICATIONS'),icon:Icon(Icons.notifications_none_rounded,color:ink))]),body:AnimatedSwitcher(duration:const Duration(milliseconds:260),child:_body(key:ValueKey(widget.page))),bottomNavigationBar:NavigationBar(height:68,elevation:0,backgroundColor:surface,indicatorColor:cyan.withOpacity(.16),labelBehavior:NavigationDestinationLabelBehavior.alwaysShow,selectedIndex:ix<0?0:ix,onDestinationSelected:(i)=>widget.onPage(tabs[i]),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Главная'),NavigationDestination(icon:Icon(Icons.map_outlined),selectedIcon:Icon(Icons.map_rounded),label:'Карта'),NavigationDestination(icon:Icon(Icons.receipt_long_outlined),selectedIcon:Icon(Icons.receipt_long_rounded),label:'Заказы'),NavigationDestination(icon:Icon(Icons.chat_bubble_outline_rounded),selectedIcon:Icon(Icons.chat_rounded),label:'Чаты'),NavigationDestination(icon:Icon(Icons.person_outline_rounded),selectedIcon:Icon(Icons.person_rounded),label:'Профиль')])),
  if(splash) Positioned.fill(child:AnimatedBuilder(animation:anim,builder:(context,child)=>Opacity(opacity:1,child:Container(color:navy,child:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Transform.scale(scale:.75+.25*anim.value,child:Opacity(opacity:anim.value,child:const BrandMark(size:132))),const SizedBox(height:22),Opacity(opacity:anim.value,child:const Text('TAJ APP',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:27,letterSpacing:3))),const SizedBox(height:8),const Text('Всё нужное — в одном приложении',style:TextStyle(color:Color(0xFF9DB7D7),fontSize:13)),const SizedBox(height:30),SizedBox(width:112,child:LinearProgressIndicator(value:anim.value,minHeight:3,color:cyan,backgroundColor:Colors.white12))])))))),
  ]);}
  Widget _drawer()=>Drawer(backgroundColor:widget.dark?navy2:drawerLightBg,child:SafeArea(child:Column(children:[Padding(padding:const EdgeInsets.all(18),child:Row(children:[const BrandMark(size:52),const SizedBox(width:12),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('TAJ APP',style:TextStyle(color:ink,fontSize:19,fontWeight:FontWeight.w900,letterSpacing:1)),Text('Твоя цифровая экосистема',style:TextStyle(color:muted,fontSize:11))])])),Divider(color:line),ListTile(leading:const CircleAvatar(backgroundColor:Color(0x223EC5FF),child:Icon(Icons.person,color:cyan)),title:const Text('Мой аккаунт'),subtitle:Text(widget.id),onTap:()=>go('TAJ ACCOUNT')),Divider(color:line),Expanded(child:ListView(children:[_mi('TAJ FAVORITES',Icons.favorite_outline),_mi('TAJ NOTIFICATIONS',Icons.notifications_none),_mi('TAJ SUPPORT',Icons.support_agent),_mi('TAJ COMPLAINTS',Icons.report_gmailerrorred_outlined),_mi('TAJ FEEDBACK',Icons.rate_review_outlined),_mi('TAJ SETTINGS',Icons.settings_outlined),_mi('TAJ ABOUT',Icons.info_outline)])),ListTile(leading:const Icon(Icons.brightness_6_outlined,color:cyan),title:Text(widget.dark?'Светлая тема':'Тёмная тема'),onTap:(){Navigator.pop(context);widget.onTheme();}),ListTile(leading:const Icon(Icons.translate,color:cyan),title:Text('Язык: ${widget.lang}'),onTap:(){Navigator.pop(context);widget.onLang();}),Padding(padding:const EdgeInsets.all(16),child:Text('TAJ APP • DEMO 1.0',style:TextStyle(color:muted,fontSize:10,letterSpacing:1)))])));
  Widget _mi(String t,IconData i)=>ListTile(leading:Icon(i,color:cyan),title:Text(t,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),trailing:const Icon(Icons.chevron_right),onTap:()=>go(t));
  Widget _body({Key? key}){switch(widget.page){case 'Главная':return _home(key);case 'Профиль':case 'TAJ ACCOUNT':return _account(key);case 'TAJ MARKET':return _market(key);case 'TAJ SPORT':return _sport(key);case 'TAJ COMPLAINTS':return _complaints(key);case 'TAJ SUPPORT':return _support(key);case 'TAJ FEEDBACK':return _feedback(key);case 'TAJ FAVORITES':return _favorites(key);case 'TAJ NOTIFICATIONS':return _notifications(key);case 'TAJ SETTINGS':return _settings(key);case 'TAJ ABOUT':return _simple(key,'TAJ APP','Единая цифровая экосистема.',Icons.apps);case 'Карта':return _simple(key,'TAJ MAP','Демонстрационная карта и точки интереса.',Icons.map);case 'Заказы':return _simple(key,'Мои заказы','Здесь будут поездки, доставки и покупки.',Icons.receipt_long);case 'Сообщения':return _simple(key,'TAJ CHAT','Демонстрационные диалоги.',Icons.chat);default:return _service(key,widget.page);}}
- Widget _glass(Widget child)=>ClipRRect(borderRadius:BorderRadius.circular(20),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:12,sigmaY:12),child:Container(decoration:BoxDecoration(color:surface.withOpacity(.86),borderRadius:BorderRadius.circular(20),border:Border.all(color:line),boxShadow:[BoxShadow(color:Colors.black.withOpacity(widget.dark ? .10 : .035),blurRadius:16,offset:const Offset(0,6))]),child:child)));
- Widget _title(String s)=>Text(s,style:TextStyle(color:ink,fontSize:17,fontWeight:FontWeight.w900));
- Widget _home(Key? key)=>ListView(key:key,padding:const EdgeInsets.fromLTRB(18,4,18,24),children:[Text('Салом! 👋',style:TextStyle(color:muted)),Text('Чем займёмся сегодня?',style:TextStyle(color:ink,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:16),_glass(TextField(controller:search,style:TextStyle(color:ink),decoration:InputDecoration(prefixIcon:Icon(Icons.search,color:muted),hintText:'Поиск сервисов, товаров и мест',hintStyle:TextStyle(color:muted,fontSize:12),border:InputBorder.none),onSubmitted:(v)=>widget.onPage(v.toLowerCase().contains('спорт')?'TAJ SPORT':'TAJ MARKET'))),const SizedBox(height:16),_glass(Container(padding:const EdgeInsets.all(19),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFF1459C7),Color(0xFF087EAD)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('TAJ APP ECOSYSTEM',style:TextStyle(color:Color(0xFFBCEBFF),fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.3)),const SizedBox(height:8),const Text('Всё нужное —\nв одном приложении',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w900)),const SizedBox(height:12),FilledButton.tonal(onPressed:()=>widget.onPage('TAJ MARKET'),child:const Text('Открыть TAJ MARKET'))]))),const SizedBox(height:22),_title('Сервисы'),const SizedBox(height:12),GridView.count(crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisSpacing:10,mainAxisSpacing:10,childAspectRatio:.95,children:services.entries.map((e)=>InkWell(onTap:()=>widget.onPage(e.key),borderRadius:BorderRadius.circular(18),child:_glass(Padding(padding:const EdgeInsets.all(11),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Container(width:42,height:42,decoration:BoxDecoration(color:cyan.withOpacity(.13),borderRadius:BorderRadius.circular(14)),child:Icon(e.value,color:cyan)),Text(e.key,style:TextStyle(color:ink,fontSize:11,fontWeight:FontWeight.w800))]))))).toList()),const SizedBox(height:22),_title('Магазины TAJ MARKET'),const SizedBox(height:10),SizedBox(height:96,child:ListView(scrollDirection:Axis.horizontal,children:[_shop('TAJ TECH',Icons.devices),_shop('TAJ FASHION',Icons.checkroom),_shop('TAJ HOME STORE',Icons.chair),_shop('TAJ SPORT STORE',Icons.sports_basketball),_shop('TAJ KIDS',Icons.toys),_shop('TAJ BEAUTY STORE',Icons.spa)])),const SizedBox(height:22),_title('Быстрый доступ'),const SizedBox(height:10),Row(children:[Expanded(child:_quick('Избранное',Icons.favorite_outline,()=>widget.onPage('TAJ FAVORITES'))),const SizedBox(width:10),Expanded(child:_quick('Жалобы',Icons.report_outlined,()=>widget.onPage('TAJ COMPLAINTS')))])]);
+ Widget _glass(Widget child) => Container(decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(19), border: Border.all(color: line), boxShadow: [BoxShadow(color: Colors.black.withOpacity(widget.dark ? .13 : .045), blurRadius: 18, offset: const Offset(0, 7))]), child: child);
+ Widget _title(String s) => Text(s, style: TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: -.3));
+ Widget _home(Key? key) => ListView(
+    key: key,
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+    children: [
+      Row(
+        children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('ДОБРО ПОЖАЛОВАТЬ', style: TextStyle(color: muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+            const SizedBox(height: 5),
+            Text('Салом! 👋', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            Text('Что планируем сегодня?', style: TextStyle(color: muted, fontSize: 13)),
+          ])),
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => widget.onPage('Профиль'),
+            child: Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(
+                color: blue.withOpacity(.13),
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: cyan.withOpacity(.25)),
+              ),
+              child: const Icon(Icons.person_rounded, color: cyan, size: 25),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      _glass(TextField(
+        controller: search,
+        style: TextStyle(color: ink, fontSize: 14),
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search_rounded, color: cyan),
+          hintText: 'Найти сервис, магазин или товар',
+          hintStyle: TextStyle(color: muted, fontSize: 12),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(vertical: 17),
+        ),
+        onSubmitted: (v) => widget.onPage(v.toLowerCase().contains('спорт') ? 'TAJ SPORT' : 'TAJ MARKET'),
+      )),
+      const SizedBox(height: 20),
+      Container(
+        padding: const EdgeInsets.all(21),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(25),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF123C82), Color(0xFF087FAE), Color(0xFF12A6B5)],
+          ),
+          boxShadow: [BoxShadow(color: const Color(0xFF087FAE).withOpacity(.22), blurRadius: 24, offset: const Offset(0, 12))],
+        ),
+        child: Stack(children: [
+          Positioned(right: -18, top: -22, child: Icon(Icons.bubble_chart_rounded, size: 142, color: Colors.white.withOpacity(.08))),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(30)), child: const Text('ОДНО ПРИЛОЖЕНИЕ', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2))),
+              const Spacer(), const BrandMark(size: 31),
+            ]),
+            const SizedBox(height: 19),
+            const Text('Твой город.\nТвои возможности.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.12, fontWeight: FontWeight.w900, letterSpacing: -.5)),
+            const SizedBox(height: 9),
+            Text('Сервисы для жизни — собраны в TAJ APP.', style: TextStyle(color: Colors.white.withOpacity(.78), fontSize: 12)),
+            const SizedBox(height: 18),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF123C82), padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
+              onPressed: () => widget.onPage('TAJ MARKET'),
+              child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Открыть TAJ MARKET', style: TextStyle(fontWeight: FontWeight.w800)), SizedBox(width: 8), Icon(Icons.arrow_forward_rounded, size: 16)]),
+            ),
+          ]),
+        ]),
+      ),
+      const SizedBox(height: 26),
+      Row(children: [_title('Сервисы'), const Spacer(), Text('ВСЕ В ОДНОМ МЕСТЕ', style: TextStyle(color: muted, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7))]),
+      const SizedBox(height: 13),
+      GridView.count(
+        crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 2.05,
+        children: services.entries.map((e) => InkWell(
+          onTap: () => widget.onPage(e.key),
+          borderRadius: BorderRadius.circular(18),
+          child: _glass(Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            child: Row(children: [
+              Container(width: 43, height: 43, decoration: BoxDecoration(color: cyan.withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Icon(e.value, color: cyan, size: 23)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(e.key, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: .1))),
+              Icon(Icons.arrow_outward_rounded, color: muted, size: 14),
+            ]),
+          )),
+        )).toList(),
+      ),
+      const SizedBox(height: 25),
+      Row(children: [_title('Магазины TAJ MARKET'), const Spacer(), TextButton(onPressed: () => widget.onPage('TAJ MARKET'), child: const Text('Все'))]),
+      const SizedBox(height: 4),
+      SizedBox(height: 122, child: ListView(scrollDirection: Axis.horizontal, children: [
+        _shop('TAJ TECH', Icons.devices_rounded),
+        _shop('TAJ FASHION', Icons.checkroom_rounded),
+        _shop('TAJ HOME STORE', Icons.chair_rounded),
+        _shop('TAJ SPORT STORE', Icons.sports_basketball_rounded),
+        _shop('TAJ KIDS', Icons.toys_rounded),
+        _shop('TAJ BEAUTY', Icons.spa_rounded),
+      ])),
+      const SizedBox(height: 23),
+      _title('Быстрый доступ'),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: _quick('Избранное', Icons.favorite_outline_rounded, () => widget.onPage('TAJ FAVORITES'))),
+        const SizedBox(width: 10),
+        Expanded(child: _quick('Поддержка', Icons.support_agent_rounded, () => widget.onPage('TAJ SUPPORT'))),
+      ]),
+    ],
+  );
  Widget _shop(String t,IconData i)=>Padding(padding:const EdgeInsets.only(right:9),child:InkWell(onTap:()=>widget.onPage('TAJ MARKET'),child:_glass(SizedBox(width:112,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(i,color:cyan),const Spacer(),Text(t,style:TextStyle(color:ink,fontSize:10,fontWeight:FontWeight.w800))]))))));
  Widget _quick(String t,IconData i,VoidCallback f)=>InkWell(onTap:f,child:_glass(Padding(padding:const EdgeInsets.all(15),child:Row(children:[Icon(i,color:cyan),const SizedBox(width:8),Text(t,style:TextStyle(color:ink,fontWeight:FontWeight.w700))]))));
  Widget _market(Key? key) => ListView(
