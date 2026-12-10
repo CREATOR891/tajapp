@@ -15,7 +15,6 @@ class _TajAppState extends State<TajApp> {
  Future<void> _loadId() async {final p=await SharedPreferences.getInstance();var v=p.getString('taj_id');if(v==null){v='TAJ-${100000+Random().nextInt(899999)}';await p.setString('taj_id',v);}if(mounted)setState(()=>id=v!);}
  @override Widget build(BuildContext context)=>MaterialApp(debugShowCheckedModeBanner:false,title:'TAJ APP',theme:ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:blue,brightness:dark?Brightness.dark:Brightness.light),scaffoldBackgroundColor:dark?navy:const Color(0xFFF3F7FC)),home:TajHome(dark:dark,lang:lang,page:page,id:id,favorites:favorites,onPage:(v)=>setState(()=>page=v),onTheme:()=>setState(()=>dark=!dark),onLang:()=>setState(()=>lang=lang=='RU'?'TJ':lang=='TJ'?'EN':'RU'),onFavorite:(v)=>setState(()=>favorites.contains(v)?favorites.remove(v):favorites.add(v))));
  }
-}
 
 class TajHome extends StatefulWidget {
  final bool dark; final String lang,page,id; final Set<String> favorites; final ValueChanged<String> onPage; final VoidCallback onTheme,onLang; final ValueChanged<String> onFavorite;
