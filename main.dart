@@ -42,13 +42,364 @@ class BrandMark extends StatelessWidget {
 }
 
 
-class TajApp extends StatefulWidget { const TajApp({super.key}); @override State<TajApp> createState()=>_TajAppState(); }
+class TajApp extends StatefulWidget {
+  const TajApp({super.key});
+  @override
+  State<TajApp> createState() => _TajAppState();
+}
+
 class _TajAppState extends State<TajApp> {
- bool dark=true; String lang='RU', page='Главная', id='TAJ-824619'; final Set<String> favorites={};
- @override void initState(){super.initState();_loadId();}
- Future<void> _loadId() async {final p=await SharedPreferences.getInstance();var v=p.getString('taj_id');if(v==null){v='TAJ-${100000+Random().nextInt(899999)}';await p.setString('taj_id',v);}if(mounted)setState(()=>id=v!);}
- @override Widget build(BuildContext context)=>MaterialApp(debugShowCheckedModeBanner:false,title:'TAJ APP',theme:ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:blue,brightness:dark?Brightness.dark:Brightness.light),scaffoldBackgroundColor:dark?navy:const Color(0xFFF3F7FC)),home:TajHome(dark:dark,lang:lang,page:page,id:id,favorites:favorites,onPage:(v)=>setState(()=>page=v),onTheme:()=>setState(()=>dark=!dark),onLang:()=>setState(()=>lang=lang=='RU'?'TJ':lang=='TJ'?'EN':'RU'),onFavorite:(v)=>setState(()=>favorites.contains(v)?favorites.remove(v):favorites.add(v))));
- }
+  bool dark = true, ready = false, entered = false;
+  String lang = 'RU', page = 'Главная', id = 'TAJ-824619';
+  final Set<String> favorites = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocalState();
+  }
+
+  Future<void> _loadLocalState() async {
+    final p = await SharedPreferences.getInstance();
+    var v = p.getString('taj_id');
+    if (v == null) {
+      v = 'TAJ-${100000 + Random().nextInt(899999)}';
+      await p.setString('taj_id', v);
+    }
+    if (!mounted) return;
+    setState(() {
+      id = v!;
+      entered = p.getBool('taj_entered') ?? false;
+      dark = p.getBool('taj_dark') ?? true;
+      lang = p.getString('taj_lang') ?? 'RU';
+      ready = true;
+    });
+  }
+
+  Future<void> _enter() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('taj_entered', true);
+    if (mounted) setState(() => entered = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'TAJ APP',
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: dark ? Brightness.dark : Brightness.light),
+      scaffoldBackgroundColor: dark ? navy : lightBg,
+      fontFamily: 'Roboto',
+    ),
+    home: !ready
+      ? const Scaffold(backgroundColor: navy, body: Center(child: CircularProgressIndicator(color: cyan)))
+      : entered
+        ? TajHome(
+            dark: dark, lang: lang, page: page, id: id, favorites: favorites,
+            onPage: (v) => setState(() => page = v),
+            onTheme: () async {
+              final next = !dark;
+              setState(() => dark = next);
+              (await SharedPreferences.getInstance()).setBool('taj_dark', next);
+            },
+            onLang: () async {
+              final next = lang == 'RU' ? 'TJ' : lang == 'TJ' ? 'EN' : 'RU';
+              setState(() => lang = next);
+              (await SharedPreferences.getInstance()).setString('taj_lang', next);
+            },
+            onFavorite: (v) => setState(() => favorites.contains(v) ? favorites.remove(v) : favorites.add(v)),
+          )
+        : TajEntryFlow(
+            initialLang: lang,
+            onLanguage: (v) async {
+              setState(() => lang = v);
+              (await SharedPreferences.getInstance()).setString('taj_lang', v);
+            },
+            onEnter: _enter,
+          ),
+  );
+}
+
+/// Animated first-launch welcome and sign-in experience.
+/// Authentication is currently a front-end prototype until a real auth backend is connected.
+class TajEntryFlow extends StatefulWidget {
+  final String initialLang;
+  final ValueChanged<String> onLanguage;
+  final VoidCallback onEnter;
+  const TajEntryFlow({super.key, required this.initialLang, required this.onLanguage, required this.onEnter});
+
+  @override
+  State<TajEntryFlow> createState() => _TajEntryFlowState();
+}
+
+class _TajEntryFlowState extends State<TajEntryFlow> with SingleTickerProviderStateMixin {
+  late final AnimationController motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
+  final formKey = GlobalKey<FormState>();
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final name = TextEditingController();
+  bool showAuth = false, createAccount = false, obscure = true, busy = false;
+  String lang = 'RU';
+
+  Color get muted => const Color(0xFF9DB2CF);
+
+  @override
+  void initState() {
+    super.initState();
+    lang = widget.initialLang;
+  }
+
+  @override
+  void dispose() {
+    motion.dispose();
+    email.dispose();
+    password.dispose();
+    name.dispose();
+    super.dispose();
+  }
+
+  String tr(String ru, String tj, String en) => lang == 'TJ' ? tj : lang == 'EN' ? en : ru;
+
+  Future<void> submit() async {
+    if (!(formKey.currentState?.validate() ?? false)) return;
+    setState(() => busy = true);
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!mounted) return;
+    setState(() => busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Это демонстрационный вход. Для реальных аккаунтов нужно подключить сервер авторизации.')),
+    );
+    widget.onEnter();
+  }
+
+  Widget languageChip(String value, String label) {
+    final selected = lang == value;
+    return InkWell(
+      borderRadius: BorderRadius.circular(30),
+      onTap: () {
+        setState(() => lang = value);
+        widget.onLanguage(value);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? cyan.withOpacity(.18) : Colors.white.withOpacity(.045),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: selected ? cyan.withOpacity(.75) : Colors.white24),
+        ),
+        child: Text(label, style: TextStyle(color: selected ? Colors.white : muted, fontSize: 11, fontWeight: FontWeight.w800)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: navy,
+      body: Stack(
+        children: [
+          Positioned(top: -130, right: -100, child: Container(width: 330, height: 330, decoration: BoxDecoration(shape: BoxShape.circle, color: blue.withOpacity(.18)))),
+          Positioned(bottom: -170, left: -110, child: Container(width: 360, height: 360, decoration: BoxDecoration(shape: BoxShape.circle, color: cyan.withOpacity(.12)))),
+          SafeArea(
+            child: AnimatedBuilder(
+              animation: motion,
+              builder: (context, child) => Opacity(
+                opacity: motion.value,
+                child: Transform.translate(offset: Offset(0, 22 * (1 - motion.value)), child: child),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            languageChip('TJ', 'TJ'),
+                            const SizedBox(width: 7),
+                            languageChip('RU', 'RU'),
+                            const SizedBox(width: 7),
+                            languageChip('EN', 'EN'),
+                          ],
+                        ),
+                        const SizedBox(height: 30),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 420),
+                          transitionBuilder: (child, animation) => FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, .08), end: Offset.zero).animate(animation), child: child),
+                          ),
+                          child: showAuth ? _authPanel() : _welcomePanel(),
+                        ),
+                        const SizedBox(height: 22),
+                        if (!showAuth)
+                          TextButton(
+                            onPressed: widget.onEnter,
+                            child: Text(tr('Продолжить без аккаунта', 'Бе ҳисоб идома додан', 'Continue as guest'), style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+                          ),
+                        const SizedBox(height: 10),
+                        Text('TAJ APP  •  TAJIKISTAN', textAlign: TextAlign.center, style: TextStyle(color: muted.withOpacity(.65), fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _welcomePanel() => Column(
+    key: const ValueKey('welcome'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: 10),
+      Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: .72, end: 1),
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.elasticOut,
+          builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(34),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF173F83), Color(0xFF0A91B5)]),
+              boxShadow: [BoxShadow(color: cyan.withOpacity(.28), blurRadius: 42, spreadRadius: 2)],
+            ),
+            child: const BrandMark(size: 92),
+          ),
+        ),
+      ),
+      const SizedBox(height: 30),
+      const Text('TAJ APP', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 4)),
+      const SizedBox(height: 10),
+      Text(
+        tr('Всё для твоей жизни — в одном приложении', 'Ҳама чиз барои зиндагии ту — дар як барнома', 'Everything for everyday life — in one app'),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: muted, fontSize: 15, height: 1.5),
+      ),
+      const SizedBox(height: 30),
+      _feature(Icons.local_taxi_rounded, 'TAJ TAXI', tr('Поездки по городу', 'Сафар дар шаҳр', 'City rides')),
+      _feature(Icons.restaurant_rounded, 'BomazaXrak', tr('Рестораны и любимая еда', 'Тарабхонаҳо ва ғизои дӯстдошта', 'Restaurants and food')),
+      _feature(Icons.delivery_dining_rounded, 'TAJ DELIVERY', tr('Доставка до двери', 'Расонидан то дар', 'Doorstep delivery')),
+      _feature(Icons.storefront_rounded, 'TAJ MARKET', tr('Покупки и магазины', 'Харид ва мағозаҳо', 'Shopping and stores')),
+      const SizedBox(height: 28),
+      SizedBox(
+        height: 56,
+        child: FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: cyan, foregroundColor: navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+          onPressed: () => setState(() { showAuth = true; createAccount = false; }),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(tr('Начать', 'Оғоз кардан', 'Get started'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+            const SizedBox(width: 10),
+            const Icon(Icons.arrow_forward_rounded),
+          ]),
+        ),
+      ),
+    ],
+  );
+
+  Widget _feature(IconData icon, String title, String subtitle) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: Colors.white.withOpacity(.055), borderRadius: BorderRadius.circular(17), border: Border.all(color: Colors.white.withOpacity(.09))),
+      child: Row(children: [
+        Container(width: 40, height: 40, decoration: BoxDecoration(color: cyan.withOpacity(.15), borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: cyan, size: 21)),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+          const SizedBox(height: 3),
+          Text(subtitle, style: TextStyle(color: muted, fontSize: 11)),
+        ])),
+        Icon(Icons.arrow_outward_rounded, color: muted, size: 16),
+      ]),
+    ),
+  );
+
+  Widget _authPanel() => Form(
+    key: formKey,
+    child: Column(
+      key: const ValueKey('auth'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IconButton(
+          alignment: Alignment.centerLeft,
+          padding: EdgeInsets.zero,
+          onPressed: () => setState(() => showAuth = false),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+        ),
+        const SizedBox(height: 8),
+        Text(createAccount ? tr('Создать аккаунт', 'Сохтани ҳисоб', 'Create account') : tr('С возвращением', 'Хуш омадед', 'Welcome back'), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        Text(tr('Войди в TAJ APP и пользуйся сервисами', 'Ба TAJ APP ворид шав ва аз хизматрасониҳо истифода бар', 'Sign in to use TAJ APP services'), style: TextStyle(color: muted, fontSize: 13)),
+        const SizedBox(height: 24),
+        if (createAccount) _authField(name, tr('Имя', 'Ном', 'Name'), Icons.person_outline, validator: (v) => (v == null || v.trim().length < 2) ? tr('Укажи имя', 'Номро ворид кун', 'Enter your name') : null),
+        _authField(email, 'Email', Icons.mail_outline, validator: (v) => (v == null || !v.contains('@')) ? tr('Проверь email', 'Email-ро санҷ', 'Enter a valid email') : null),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: password,
+          obscureText: obscure,
+          style: const TextStyle(color: Colors.white),
+          validator: (v) => (v == null || v.length < 6) ? tr('Минимум 6 символов', 'Ҳадди ақал 6 аломат', 'At least 6 characters') : null,
+          decoration: InputDecoration(
+            labelText: tr('Пароль', 'Рамз', 'Password'),
+            labelStyle: TextStyle(color: muted),
+            prefixIcon: const Icon(Icons.lock_outline, color: cyan),
+            suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure), icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: muted)),
+            filled: true, fillColor: Colors.white.withOpacity(.06),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withOpacity(.12))),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: cyan)),
+            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Colors.redAccent)),
+            focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Colors.redAccent)),
+          ),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 54,
+          child: FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: cyan, foregroundColor: navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            onPressed: busy ? null : submit,
+            child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: navy)) : Text(createAccount ? tr('Зарегистрироваться', 'Бақайд гирифтан', 'Create account') : tr('Войти', 'Ворид шудан', 'Sign in'), style: const TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => setState(() { createAccount = !createAccount; formKey.currentState?.reset(); }),
+          child: Text(createAccount ? tr('Уже есть аккаунт? Войти', 'Аллакай ҳисоб дорӣ? Ворид шав', 'Already registered? Sign in') : tr('Нет аккаунта? Создать', 'Ҳисоб надорӣ? Сохтан', 'No account? Create one'), style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(height: 8),
+        Text(tr('Пока это экран-прототип. Настоящая регистрация и вход заработают после подключения защищённой авторизации.', 'Ин ҳоло намунаи экран аст. Бақайдгирӣ ва воридшавии воқеӣ пас аз пайваст кардани низоми муҳофизатшуда фаъол мешаванд.', 'This is currently a UI prototype. Real sign-in requires a secure authentication backend.'), textAlign: TextAlign.center, style: TextStyle(color: muted.withOpacity(.75), fontSize: 10, height: 1.4)),
+      ],
+    ),
+  );
+
+  Widget _authField(TextEditingController controller, String label, IconData icon, {String? Function(String?)? validator}) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      validator: validator,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label, labelStyle: TextStyle(color: muted),
+        prefixIcon: Icon(icon, color: cyan),
+        filled: true, fillColor: Colors.white.withOpacity(.06),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.white.withOpacity(.12))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: cyan)),
+        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Colors.redAccent)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Colors.redAccent)),
+      ),
+    ),
+  );
+}
 
 class TajHome extends StatefulWidget {
  final bool dark; final String lang,page,id; final Set<String> favorites; final ValueChanged<String> onPage; final VoidCallback onTheme,onLang; final ValueChanged<String> onFavorite;
