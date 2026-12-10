@@ -5,8 +5,42 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const navy=Color(0xFF071426), navy2=Color(0xFF0B1D34), blue=Color(0xFF1677FF), cyan=Color(0xFF42C8F5);
+const navy=Color(0xFF071426), navy2=Color(0xFF0B1D34), blue=Color(0xFF1677FF), cyan=Color(0xFF42C8F5), lightBg=Color(0xFFF3F7FC), drawerLightBg=Color(0xFFF8FBFF);
 Future<void> main() async { WidgetsFlutterBinding.ensureInitialized(); runApp(const TajApp()); }
+
+class BrandMark extends StatelessWidget {
+ final double size;
+ const BrandMark({super.key, this.size=40});
+ @override
+ Widget build(BuildContext context) => SizedBox(
+   width:size, height:size,
+   child: DecoratedBox(
+     decoration: BoxDecoration(
+       borderRadius: BorderRadius.circular(size*.28),
+       gradient: const LinearGradient(
+         begin: Alignment.topLeft, end: Alignment.bottomRight,
+         colors:[Color(0xFF43D7F5), Color(0xFF1677FF), Color(0xFF123B9A)],
+       ),
+       boxShadow:[BoxShadow(color:Color(0x5536BDF5),blurRadius: size*.22,spreadRadius: size*.015)],
+     ),
+     child: Center(child: Transform.rotate(
+       angle: .785398,
+       child: Container(
+         width:size*.48,height:size*.48,
+         decoration: BoxDecoration(
+           borderRadius: BorderRadius.circular(size*.10),
+           border: Border.all(color:Colors.white,width:size*.075),
+         ),
+         child: Center(child: Container(
+           width:size*.18,height:size*.18,
+           decoration: BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(size*.04)),
+         )),
+       ),
+     )),
+   ),
+ );
+}
+
 
 class TajApp extends StatefulWidget { const TajApp({super.key}); @override State<TajApp> createState()=>_TajAppState(); }
 class _TajAppState extends State<TajApp> {
@@ -35,10 +69,10 @@ class _TajHomeState extends State<TajHome> with SingleTickerProviderStateMixin {
  void say(String s){ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(content:Text(s),behavior:SnackBarBehavior.floating,backgroundColor:const Color(0xFF12375B)));}
  void go(String p){Navigator.pop(context);widget.onPage(p);}
  @override Widget build(BuildContext context){final ix=tabs.indexOf(widget.page);return Stack(children:[
- Scaffold(drawer:_drawer(),appBar:AppBar(backgroundColor:widget.dark?navy:const Color(0xFFF3F7FC),surfaceTintColor:Colors.transparent,leading:Builder(builder:(c)=>IconButton(onPressed:()=>Scaffold.of(c).openDrawer(),icon:Icon(Icons.menu_rounded,color:ink,size:27))),titleSpacing:0,title:Row(children:[const BrandMark(size:34),const SizedBox(width:8),Text('TAJ',style:TextStyle(color:ink,fontWeight:FontWeight.w900,letterSpacing:1)),const Text(' APP',style:TextStyle(color:cyan,fontWeight:FontWeight.w900,letterSpacing:1))]),actions:[TextButton(onPressed:widget.onLang,child:Text(widget.lang,style:TextStyle(color:ink,fontWeight:FontWeight.w800))),IconButton(onPressed:()=>widget.onPage('TAJ NOTIFICATIONS'),icon:Icon(Icons.notifications_none,color:ink))]),body:AnimatedSwitcher(duration:const Duration(milliseconds:240),child:_body(key:ValueKey(widget.page))),bottomNavigationBar:NavigationBar(backgroundColor:surface,indicatorColor:cyan.withOpacity(.15),selectedIndex:ix<0?0:ix,onDestinationSelected:(i)=>widget.onPage(tabs[i]),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Главная'),NavigationDestination(icon:Icon(Icons.map_outlined),label:'Карта'),NavigationDestination(icon:Icon(Icons.receipt_long_outlined),label:'Заказы'),NavigationDestination(icon:Icon(Icons.chat_bubble_outline),label:'Чаты'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Профиль')])),
+ Scaffold(drawer:_drawer(),appBar:AppBar(backgroundColor:widget.dark?navy:lightBg,surfaceTintColor:Colors.transparent,leading:Builder(builder:(c)=>IconButton(onPressed:()=>Scaffold.of(c).openDrawer(),icon:Icon(Icons.menu_rounded,color:ink,size:27))),titleSpacing:0,title:Row(children:[const BrandMark(size:34),const SizedBox(width:8),Text('TAJ',style:TextStyle(color:ink,fontWeight:FontWeight.w900,letterSpacing:1)),const Text(' APP',style:TextStyle(color:cyan,fontWeight:FontWeight.w900,letterSpacing:1))]),actions:[TextButton(onPressed:widget.onLang,child:Text(widget.lang,style:TextStyle(color:ink,fontWeight:FontWeight.w800))),IconButton(onPressed:()=>widget.onPage('TAJ NOTIFICATIONS'),icon:Icon(Icons.notifications_none,color:ink))]),body:AnimatedSwitcher(duration:const Duration(milliseconds:240),child:_body(key:ValueKey(widget.page))),bottomNavigationBar:NavigationBar(backgroundColor:surface,indicatorColor:cyan.withOpacity(.15),selectedIndex:ix<0?0:ix,onDestinationSelected:(i)=>widget.onPage(tabs[i]),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Главная'),NavigationDestination(icon:Icon(Icons.map_outlined),label:'Карта'),NavigationDestination(icon:Icon(Icons.receipt_long_outlined),label:'Заказы'),NavigationDestination(icon:Icon(Icons.chat_bubble_outline),label:'Чаты'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Профиль')])),
  if(splash) Positioned.fill(child:AnimatedBuilder(animation:anim,builder:(context,child)=>Opacity(opacity:1,child:Container(color:navy,child:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Transform.scale(scale:.75+.25*anim.value,child:Opacity(opacity:anim.value,child:const BrandMark(size:132))),const SizedBox(height:22),Opacity(opacity:anim.value,child:const Text('TAJ APP',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w900,fontSize:27,letterSpacing:3))),const SizedBox(height:8),const Text('Всё нужное — в одном приложении',style:TextStyle(color:Color(0xFF9DB7D7),fontSize:13)),const SizedBox(height:30),SizedBox(width:112,child:LinearProgressIndicator(value:anim.value,minHeight:3,color:cyan,backgroundColor:Colors.white12))])))))),
  ]);}
- Widget _drawer()=>Drawer(backgroundColor:widget.dark?navy2:const Color(0xFFF8FBFF),child:SafeArea(child:Column(children:[Padding(padding:const EdgeInsets.all(18),child:Row(children:[const BrandMark(size:52),const SizedBox(width:12),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('TAJ APP',style:TextStyle(color:ink,fontSize:19,fontWeight:FontWeight.w900,letterSpacing:1)),Text('Твоя цифровая экосистема',style:TextStyle(color:muted,fontSize:11))])])),Divider(color:line),ListTile(leading:const CircleAvatar(backgroundColor:Color(0x223EC5FF),child:Icon(Icons.person,color:cyan)),title:const Text('Мой аккаунт'),subtitle:Text(widget.id),onTap:()=>go('TAJ ACCOUNT')),Divider(color:line),Expanded(child:ListView(children:[_mi('TAJ FAVORITES',Icons.favorite_outline),_mi('TAJ NOTIFICATIONS',Icons.notifications_none),_mi('TAJ SUPPORT',Icons.support_agent),_mi('TAJ COMPLAINTS',Icons.report_gmailerrorred_outlined),_mi('TAJ FEEDBACK',Icons.rate_review_outlined),_mi('TAJ SETTINGS',Icons.settings_outlined),_mi('TAJ ABOUT',Icons.info_outline)])),ListTile(leading:const Icon(Icons.brightness_6_outlined,color:cyan),title:Text(widget.dark?'Светлая тема':'Тёмная тема'),onTap:(){Navigator.pop(context);widget.onTheme();}),ListTile(leading:const Icon(Icons.translate,color:cyan),title:Text('Язык: ${widget.lang}'),onTap:(){Navigator.pop(context);widget.onLang();}),Padding(padding:const EdgeInsets.all(16),child:Text('TAJ APP • DEMO 1.0',style:TextStyle(color:muted,fontSize:10,letterSpacing:1)))])));
+ Widget _drawer()=>Drawer(backgroundColor:widget.dark?navy2:drawerLightBg,child:SafeArea(child:Column(children:[Padding(padding:const EdgeInsets.all(18),child:Row(children:[const BrandMark(size:52),const SizedBox(width:12),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('TAJ APP',style:TextStyle(color:ink,fontSize:19,fontWeight:FontWeight.w900,letterSpacing:1)),Text('Твоя цифровая экосистема',style:TextStyle(color:muted,fontSize:11))])])),Divider(color:line),ListTile(leading:const CircleAvatar(backgroundColor:Color(0x223EC5FF),child:Icon(Icons.person,color:cyan)),title:const Text('Мой аккаунт'),subtitle:Text(widget.id),onTap:()=>go('TAJ ACCOUNT')),Divider(color:line),Expanded(child:ListView(children:[_mi('TAJ FAVORITES',Icons.favorite_outline),_mi('TAJ NOTIFICATIONS',Icons.notifications_none),_mi('TAJ SUPPORT',Icons.support_agent),_mi('TAJ COMPLAINTS',Icons.report_gmailerrorred_outlined),_mi('TAJ FEEDBACK',Icons.rate_review_outlined),_mi('TAJ SETTINGS',Icons.settings_outlined),_mi('TAJ ABOUT',Icons.info_outline)])),ListTile(leading:const Icon(Icons.brightness_6_outlined,color:cyan),title:Text(widget.dark?'Светлая тема':'Тёмная тема'),onTap:(){Navigator.pop(context);widget.onTheme();}),ListTile(leading:const Icon(Icons.translate,color:cyan),title:Text('Язык: ${widget.lang}'),onTap:(){Navigator.pop(context);widget.onLang();}),Padding(padding:const EdgeInsets.all(16),child:Text('TAJ APP • DEMO 1.0',style:TextStyle(color:muted,fontSize:10,letterSpacing:1)))])));
  Widget _mi(String t,IconData i)=>ListTile(leading:Icon(i,color:cyan),title:Text(t,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),trailing:const Icon(Icons.chevron_right),onTap:()=>go(t));
  Widget _body({Key? key}){switch(widget.page){case 'Главная':return _home(key);case 'Профиль':case 'TAJ ACCOUNT':return _account(key);case 'TAJ MARKET':return _market(key);case 'TAJ SPORT':return _sport(key);case 'TAJ COMPLAINTS':return _complaints(key);case 'TAJ SUPPORT':return _support(key);case 'TAJ FEEDBACK':return _feedback(key);case 'TAJ FAVORITES':return _favorites(key);case 'TAJ NOTIFICATIONS':return _notifications(key);case 'TAJ SETTINGS':return _settings(key);case 'TAJ ABOUT':return _simple(key,'TAJ APP','Единая цифровая экосистема.',Icons.apps);case 'Карта':return _simple(key,'TAJ MAP','Демонстрационная карта и точки интереса.',Icons.map);case 'Заказы':return _simple(key,'Мои заказы','Здесь будут поездки, доставки и покупки.',Icons.receipt_long);case 'Сообщения':return _simple(key,'TAJ CHAT','Демонстрационные диалоги.',Icons.chat);default:return _service(key,widget.page);}}
  Widget _glass(Widget child)=>ClipRRect(borderRadius:BorderRadius.circular(20),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:12,sigmaY:12),child:Container(decoration:BoxDecoration(color:surface.withOpacity(.86),borderRadius:BorderRadius.circular(20),border:Border.all(color:line),boxShadow:[BoxShadow(color:Colors.black.withOpacity(widget.dark ? .10 : .035),blurRadius:16,offset:const Offset(0,6))]),child:child)));
