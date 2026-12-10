@@ -47,7 +47,52 @@ class _TajHomeState extends State<TajHome> with SingleTickerProviderStateMixin {
  Widget _home(Key? key)=>ListView(key:key,padding:const EdgeInsets.fromLTRB(18,4,18,24),children:[Text('Салом! 👋',style:TextStyle(color:muted)),Text('Чем займёмся сегодня?',style:TextStyle(color:ink,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:16),_glass(TextField(controller:search,style:TextStyle(color:ink),decoration:InputDecoration(prefixIcon:Icon(Icons.search,color:muted),hintText:'Поиск сервисов, товаров и мест',hintStyle:TextStyle(color:muted,fontSize:12),border:InputBorder.none),onSubmitted:(v)=>widget.onPage(v.toLowerCase().contains('спорт')?'TAJ SPORT':'TAJ MARKET'))),const SizedBox(height:16),_glass(Container(padding:const EdgeInsets.all(19),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(colors:[Color(0xFF1459C7),Color(0xFF087EAD)])),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('TAJ APP ECOSYSTEM',style:TextStyle(color:Color(0xFFBCEBFF),fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.3)),const SizedBox(height:8),const Text('Всё нужное —\nв одном приложении',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w900)),const SizedBox(height:12),FilledButton.tonal(onPressed:()=>widget.onPage('TAJ MARKET'),child:const Text('Открыть TAJ MARKET'))]))),const SizedBox(height:22),_title('Сервисы'),const SizedBox(height:12),GridView.count(crossAxisCount:3,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisSpacing:10,mainAxisSpacing:10,childAspectRatio:.95,children:services.entries.map((e)=>InkWell(onTap:()=>widget.onPage(e.key),borderRadius:BorderRadius.circular(18),child:_glass(Padding(padding:const EdgeInsets.all(11),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Container(width:42,height:42,decoration:BoxDecoration(color:cyan.withOpacity(.13),borderRadius:BorderRadius.circular(14)),child:Icon(e.value,color:cyan)),Text(e.key,style:TextStyle(color:ink,fontSize:11,fontWeight:FontWeight.w800))]))))).toList()),const SizedBox(height:22),_title('Магазины TAJ MARKET'),const SizedBox(height:10),SizedBox(height:96,child:ListView(scrollDirection:Axis.horizontal,children:[_shop('TAJ TECH',Icons.devices),_shop('TAJ FASHION',Icons.checkroom),_shop('TAJ HOME STORE',Icons.chair),_shop('TAJ SPORT STORE',Icons.sports_basketball),_shop('TAJ KIDS',Icons.toys),_shop('TAJ BEAUTY STORE',Icons.spa)])),const SizedBox(height:22),_title('Быстрый доступ'),const SizedBox(height:10),Row(children:[Expanded(child:_quick('Избранное',Icons.favorite_outline,()=>widget.onPage('TAJ FAVORITES'))),const SizedBox(width:10),Expanded(child:_quick('Жалобы',Icons.report_outlined,()=>widget.onPage('TAJ COMPLAINTS')))])]);
  Widget _shop(String t,IconData i)=>Padding(padding:const EdgeInsets.only(right:9),child:InkWell(onTap:()=>widget.onPage('TAJ MARKET'),child:_glass(SizedBox(width:112,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(i,color:cyan),const Spacer(),Text(t,style:TextStyle(color:ink,fontSize:10,fontWeight:FontWeight.w800))]))))));
  Widget _quick(String t,IconData i,VoidCallback f)=>InkWell(onTap:f,child:_glass(Padding(padding:const EdgeInsets.all(15),child:Row(children:[Icon(i,color:cyan),const SizedBox(width:8),Text(t,style:TextStyle(color:ink,fontWeight:FontWeight.w700))]))));
- Widget _market(Key? key)=>ListView(key:key,padding:const EdgeInsets.all(18),children:[Text('TAJ MARKET',style:TextStyle(color:ink,fontSize:25,fontWeight:FontWeight.w900)),Text('Общий маркетплейс TAJ APP',style:TextStyle(color:muted)),const SizedBox(height:16),_glass(TextField(style:TextStyle(color:ink),decoration:InputDecoration(prefixIcon:Icon(Icons.search,color:muted),hintText:'Найти товар или магазин',border:InputBorder.none))),const SizedBox(height:18),GridView.count(crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisSpacing:12,mainAxisSpacing:12,childAspectRatio:1.45,children:[('TAJ TECH',Icons.devices),('TAJ FASHION',Icons.checkroom),('TAJ HOME STORE',Icons.chair),('TAJ SPORT STORE',Icons.sports),('TAJ KIDS',Icons.toys),('TAJ BEAUTY STORE',Icons.spa)].map((e)=>_glass(InkWell(onTap:()=>say('${e.$1}: демо-каталог'),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Icon(e.$2,color:cyan,size:28),Text(e.$1,style:TextStyle(color:ink,fontWeight:FontWeight.w800,fontSize:12))]))))).toList()),const SizedBox(height:20),_title('Популярные товары'),...['Смартфоны и гаджеты','Одежда и аксессуары','Товары для дома'].map((s)=>_glass(ListTile(leading:const Icon(Icons.shopping_bag_outlined,color:cyan),title:Text(s,style:TextStyle(color:ink)),subtitle:Text('Демонстрационный каталог',style:TextStyle(color:muted)),trailing:const Icon(Icons.chevron_right),onTap:()=>say('Каталог: $s')))]);
+ Widget _market(Key? key) => ListView(
+    key: key,
+    padding: const EdgeInsets.all(18),
+    children: [
+      Text('TAJ MARKET', style: TextStyle(color: ink, fontSize: 25, fontWeight: FontWeight.w900)),
+      Text('Общий маркетплейс TAJ APP', style: TextStyle(color: muted)),
+      const SizedBox(height: 16),
+      _glass(TextField(
+        style: TextStyle(color: ink),
+        decoration: InputDecoration(prefixIcon: Icon(Icons.search, color: muted), hintText: 'Найти товар или магазин', border: InputBorder.none),
+      )),
+      const SizedBox(height: 18),
+      GridView.count(
+        crossAxisCount: 2, shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.45,
+        children: [
+          ('TAJ TECH', Icons.devices), ('TAJ FASHION', Icons.checkroom),
+          ('TAJ HOME STORE', Icons.chair), ('TAJ SPORT STORE', Icons.sports),
+          ('TAJ KIDS', Icons.toys), ('TAJ BEAUTY STORE', Icons.spa),
+        ].map((item) => _glass(InkWell(
+          onTap: () => say('${item.$1}: демо-каталог'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(item.$2, color: cyan, size: 28),
+                Text(item.$1, style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 12)),
+              ],
+            ),
+          ),
+        ))).toList(),
+      ),
+      const SizedBox(height: 20),
+      _title('Популярные товары'),
+      ...['Смартфоны и гаджеты', 'Одежда и аксессуары', 'Товары для дома'].map((s) => _glass(ListTile(
+        leading: const Icon(Icons.shopping_bag_outlined, color: cyan),
+        title: Text(s, style: TextStyle(color: ink)),
+        subtitle: Text('Демонстрационный каталог', style: TextStyle(color: muted)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => say('Каталог: $s'),
+      ))),
+    ],
+  );
   Widget _sport(Key? key) => ListView(
     key: key,
     padding: const EdgeInsets.all(18),
@@ -212,3 +257,4 @@ class _TajHomeState extends State<TajHome> with SingleTickerProviderStateMixin {
       ],
     ),
   ));
+}
