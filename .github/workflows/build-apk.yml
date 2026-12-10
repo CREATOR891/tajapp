@@ -20,6 +20,10 @@ jobs:
           cache: true
       - name: Generate Android project
         run: flutter create . --platforms=android --org tj.tajapp --project-name taj_app
+      - name: Install native TAJ APP entry point
+        run: |
+          mkdir -p lib
+          cp main.dart lib/main.dart
       - name: Decode official TAJ APP logo
         run: |
           base64 -d assets/taj-logo.webp.b64 > assets/taj-logo.webp
