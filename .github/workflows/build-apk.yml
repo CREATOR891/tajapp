@@ -1,69 +1,41 @@
-name: Build APK
-
+name: Build TAJ APP APK
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unpack and arrange files
-        run: |
-          mkdir -p _unz
-          for z in ./*.zip; do
-            if [ -f "$z" ]; then unzip -oq "$z" -d _unz; fi
-          done
-          find _unz -type f \( -name "*.dart" -o -name "pubspec.yaml" -o -name "analysis_options.yaml" \) -exec cp {} . \;
-          mkdir -p lib
-          for f in main.dart i18n.dart screens.dart; do
-            if [ -f "$f" ]; then mv "$f" lib/; fi
-          done
-          rm -rf _unz
-          ls -R . | head -40
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-
-      - name: Disable Android lint (avoids lint crash)
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat > ~/.gradle/init.d/no-lint.gradle <<'EOF'
-          allprojects {
-            tasks.configureEach { t ->
-              if (t.name.startsWith('lintVital') || t.name.startsWith('lintAnalyze')) {
-                t.enabled = false
-              }
-            }
-          }
-          EOF
-
+          cache: true
       - name: Generate Android project
+        run: flutter create . --platforms=android --org tj.tajapp --project-name taj_app
+      - name: Decode official TAJ APP logo
         run: |
-          flutter create . --platforms=android --org tj.superapp --project-name super_app_tj
-          rm -rf test
-
-      - name: Allow internet and set app name
+          base64 -d assets/taj-logo.webp.b64 > assets/taj-logo.webp
+          file assets/taj-logo.webp
+      - name: Set Android app label
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
-          sed -i 's#android:label="[^"]*"#android:label="SuperApp TJ"#' $M
-
-      - name: Build release APK
+          sed -i 's#android:label="[^"]*"#android:label="TAJ APP"#' "$M"
+      - name: Resolve dependencies and generate launcher icon
         run: |
           flutter pub get
-          flutter build apk --release
-
+          dart run flutter_launcher_icons
+      - name: Build release APK
+        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: super-app-tj-apk
+          name: taj-app-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
