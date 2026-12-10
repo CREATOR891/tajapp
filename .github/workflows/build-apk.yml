@@ -24,10 +24,29 @@ jobs:
         run: |
           mkdir -p lib
           cp main.dart lib/main.dart
-      - name: Decode official TAJ APP logo
+      - name: Decode and prepare official TAJ APP logo
         run: |
-          base64 -d assets/taj-logo.webp.b64 > assets/taj-logo.webp
-          file assets/taj-logo.webp
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          from PIL import Image
+          s = Path('assets/taj-logo.webp.b64').read_text().strip()
+          decoded = None
+          for i in range(len(s)):
+              candidate = s[:i] + s[i+1:]
+              try:
+                  data = base64.b64decode(candidate, validate=True)
+              except Exception:
+                  continue
+              if data[:4] == b'RIFF' and data[8:12] == b'WEBP' and int.from_bytes(data[4:8], 'little') == len(data)-8:
+                  decoded = data
+                  break
+          if decoded is None:
+              raise SystemExit('Could not validate approved TAJ APP logo')
+          Path('assets/taj-logo.webp').write_bytes(decoded)
+          Image.open('assets/taj-logo.webp').convert('RGB').save('assets/taj-logo.png')
+          PY
       - name: Set Android app label
         run: |
           M=android/app/src/main/AndroidManifest.xml
